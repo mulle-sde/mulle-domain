@@ -61,6 +61,7 @@ domain::print_commands()
    compose-url       : create an URL
    nameguess         : guess final filename from url, (hint: specify -s <scm>)
    parse-url         : parse an URL
+   raw-url           : compose a raw file URL from a repository URL
    resolve           : get tag that matches a semver qualifier best
    tags              : list all tags of a repository
    tags-with-commits : list tags with commit identifiers in alternate lines
@@ -315,6 +316,13 @@ domain::main()
          . "${MULLE_DOMAIN_LIBEXEC_DIR}/mulle-domain-parse.sh"
 
          domain::parse::main "$@"
+      ;;
+
+      'raw-url'|'rawurl'|'url-raw')
+         # shellcheck source=src/mulle-domain-raw-url.sh
+         . "${MULLE_DOMAIN_LIBEXEC_DIR}/mulle-domain-raw-url.sh"
+
+         domain::raw_url::main "$@"
       ;;
 
       'plugin')

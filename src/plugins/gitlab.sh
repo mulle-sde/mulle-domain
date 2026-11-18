@@ -271,3 +271,25 @@ domain::plugin::gitlab::tags_with_commits()
    | "${JQ}" '.[] | .name , .commit.id' \
    | sed 's/^"\(.*\)"$/\1/'
 }
+
+
+domain::plugin::gitlab::r_compose_raw_url()
+{
+   log_entry "domain::plugin::gitlab::r_compose_raw_url" "$@"
+
+   local user="$1"
+   local repo="$2"
+   local ref="$3"
+   local path="$4"
+   local scheme="${5:-https}"
+   local host="${6:-gitlab.com}"
+
+   [ -z "${user}" ] && fail "User is required for raw gitlab URL ($*)"
+   [ -z "${repo}" ] && fail "Repo is required for raw gitlab URL ($*)"
+   [ -z "${ref}" ] && fail "Ref is required for raw gitlab URL ($*)"
+   [ -z "${path}" ] && fail "Path is required for raw gitlab URL ($*)"
+
+   repo="${repo%.git}"
+
+   RVAL="${scheme}://${host}/${user}/${repo}/-/raw/${ref}/${path}"
+}

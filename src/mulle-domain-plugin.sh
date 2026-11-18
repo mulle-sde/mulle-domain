@@ -314,3 +314,13 @@ domain::plugin::main()
       ;;
    esac
 }
+
+
+domain::plugin::r_compose_raw_url()
+{
+   log_entry "domain::plugin::r_compose_raw_url" "$@"
+
+   local domain="$1"; shift
+
+   domain::plugin::call_function "${domain}" r_compose_raw_url "$@"
+}

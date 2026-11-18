@@ -558,3 +558,33 @@ domain::plugin::github::tags_with_commits()
    | sed -e 's/^.*"[a-z]*": "\(.*\)".*$/\1/'
 }
 
+
+
+domain::plugin::github::r_compose_raw_url()
+{
+   log_entry "domain::plugin::github::r_compose_raw_url" "$@"
+
+   local user="$1"
+   local repo="$2"
+   local ref="$3"
+   local path="$4"
+   local scheme="${5:-https}"
+   local host="${6:-github.com}"
+
+   [ -z "${user}" ] && fail "User is required for raw github URL ($*)"
+   [ -z "${repo}" ] && fail "Repo is required for raw github URL ($*)"
+   [ -z "${ref}" ] && fail "Ref is required for raw github URL ($*)"
+   [ -z "${path}" ] && fail "Path is required for raw github URL ($*)"
+
+   repo="${repo%.git}"
+
+   case "${host}" in
+      github.com|*.github.com)
+         RVAL="https://raw.githubusercontent.com/${user}/${repo}/${ref}/${path}"
+      ;;
+
+      *)
+         RVAL="${scheme}://${host}/${user}/${repo}/raw/${ref}/${path}"
+      ;;
+   esac
+}

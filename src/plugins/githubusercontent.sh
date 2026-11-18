@@ -149,3 +149,25 @@ domain::plugin::githubusercontent::tags_with_commits()
    return 1
 }
 
+
+
+domain::plugin::githubusercontent::r_compose_raw_url()
+{
+   log_entry "domain::plugin::githubusercontent::r_compose_raw_url" "$@"
+
+   local user="$1"
+   local repo="$2"
+   local ref="$3"
+   local path="$4"
+   local scheme="${5:-https}"
+   local host="${6:-raw.githubusercontent.com}"
+
+   [ -z "${user}" ] && fail "User is required for raw URL ($*)"
+   [ -z "${repo}" ] && fail "Repo is required for raw URL ($*)"
+   [ -z "${ref}" ] && fail "Ref is required for raw URL ($*)"
+   [ -z "${path}" ] && fail "Path is required for raw URL ($*)"
+
+   repo="${repo%.git}"
+
+   RVAL="${scheme}://${host}/${user}/${repo}/${ref}/${path}"
+}

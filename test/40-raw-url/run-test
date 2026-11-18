@@ -1,0 +1,79 @@
+#! /bin/sh
+
+[ "${TRACE}" = 'YES' ] && set -x && : "$0" "$@"
+
+###   ###   ###   ###   ###   ###   ###   ###   ###   ###   ###   ###   ###
+MULLE_BASHFUNCTIONS_LIBEXEC_DIR="`mulle-bashfunctions libexec-dir`" || exit 1
+export MULLE_BASHFUNCTIONS_LIBEXEC_DIR
+. "${MULLE_BASHFUNCTIONS_LIBEXEC_DIR}/mulle-boot.sh" || exit 1
+. "${MULLE_BASHFUNCTIONS_LIBEXEC_DIR}/mulle-bashfunctions.sh" || exit 1
+###   ###   ###   ###   ###   ###   ###   ###   ###   ###   ###   ###   ###
+
+
+run_mulle_domain()
+{
+   log_fluff "####################################"
+   log_fluff ${MULLE_DOMAIN} ${MULLE_DOMAIN_FLAGS} "$@"
+   log_fluff "####################################"
+
+   exekutor ${MULLE_DOMAIN} ${MULLE_DOMAIN_FLAGS} "$@"
+}
+
+
+expect_output()
+{
+   local output="$1"
+   local expected="$2"
+
+   if exekutor [ "${output}" != "${expected}" ]
+   then
+      exekutor fail "Expected \"${expected}\" but got \"${output}\""
+   fi
+}
+
+
+run_test1()
+{
+   local result
+
+   result="`run_mulle_domain raw-url https://github.com/mulle-c/mulle-c11 \
+                                      mulle-c11/asset/howto`"
+   expect_output "${result}" "https://raw.githubusercontent.com/mulle-c/mulle-c11/HEAD/mulle-c11/asset/howto"
+   log_verbose "----- #1 PASSED -----"
+
+   result="`run_mulle_domain raw-url --ref 1.2.3 \
+                                      https://github.com/mulle-c/mulle-c11 \
+                                      mulle-c11/asset/howto`"
+   expect_output "${result}" "https://raw.githubusercontent.com/mulle-c/mulle-c11/1.2.3/mulle-c11/asset/howto"
+   log_verbose "----- #2 PASSED -----"
+
+   result="`run_mulle_domain raw-url https://gitlab.com/foo/bar path/to`"
+   expect_output "${result}" "https://gitlab.com/foo/bar/-/raw/HEAD/path/to"
+   log_verbose "----- #3 PASSED -----"
+
+   result="`run_mulle_domain raw-url https://raw.githubusercontent.com/foo/bar/main/path path/to`"
+   expect_output "${result}" "https://raw.githubusercontent.com/foo/bar/HEAD/path/to"
+   log_verbose "----- #4 PASSED -----"
+}
+
+
+main()
+{
+   MULLE_DOMAIN_FLAGS="$@"
+
+   _options_mini_main "$@" && set -x
+
+   run_test1
+
+   log_info "----- ALL PASSED -----"
+}
+
+
+init()
+{
+   MULLE_DOMAIN="${MULLE_DOMAIN:-${PWD}/../../mulle-domain}"
+}
+
+
+init "$@"
+main "$@"
