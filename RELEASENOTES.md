@@ -1,6 +1,6 @@
 ### 1.6.3
 
-Various small improvements
+feature: add raw-url form for dependency URLs
 
 ### 1.6.2
 
