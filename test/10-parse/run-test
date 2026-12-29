@@ -66,6 +66,39 @@ repo=mulle-xcode-to-cmake
 branch=''
 tag=''"
    log_verbose "----- #3 PASSED -----"
+
+   result="`run_mulle_domain parse https://gitlab.com/you/neatoneat/-/archive/neatoneat-latest.tar.gz`"
+   expect_output "${result}" "scheme=https
+domain=gitlab
+host=gitlab.com
+scm=tar
+user=you
+repo=neatoneat
+branch=''
+tag=latest"
+   log_verbose "----- #4 PASSED -----"
+
+   result="`run_mulle_domain parse https://gitlab.com/you/my-repo/-/archive/my-repo-v1.2-rc1.zip`"
+   expect_output "${result}" "scheme=https
+domain=gitlab
+host=gitlab.com
+scm=zip
+user=you
+repo=my-repo
+branch=''
+tag=v1.2-rc1"
+   log_verbose "----- #5 PASSED -----"
+
+   result="`run_mulle_domain parse https://gitlab.com/you/my-repo/-/archive/v1.2/archive.tar.gz`"
+   expect_output "${result}" "scheme=https
+domain=gitlab
+host=gitlab.com
+scm=tar
+user=you
+repo=my-repo
+branch=''
+tag=v1.2"
+   log_verbose "----- #6 PASSED -----"
 }
 
 
