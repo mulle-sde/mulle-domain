@@ -166,12 +166,22 @@ domain::plugin::gitlab::__parse_url()
 
    case "${s}" in
       */archive/*)
-         s="${s#*/archive/}"   # s is now something like foo-latest.tar.gz maybe
-         _tag="${s%%/*}"
-         s="${s#${_tag}/}"
-
+         s="${s#*/archive/}"
          r_url_remove_file_compression_extension "${s}"
          s="${RVAL}"
+
+         case "${s}" in
+            */*)
+               _tag="${s%%/*}"
+               s="${s#*/}"
+            ;;
+
+            *)
+               # Short form: archive/<repo>-<tag>.tar.gz
+               _tag="${s%.*}"
+               _tag="${_tag#"${_repo}"-}"
+            ;;
+         esac
 
          _scm="${s##*.}"
 
